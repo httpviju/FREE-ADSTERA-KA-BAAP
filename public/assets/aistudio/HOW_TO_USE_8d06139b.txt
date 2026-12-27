@@ -1,0 +1,58 @@
+========================================================================
+ STORM-SIA PROXY LIST AUTO-FETCHER & USAGE GUIDE
+ Folder: C:\Users\PHARMACIST\Desktop\viju testing
+========================================================================
+
+1. FOLDER ME KYA KYA HAI? (What is in this folder):
+------------------------------------------------------------------------
+- proxies\                   -> Yahan sari downloaded proxies save hoti hain:
+    - proxies_all.txt        -> Sari 1100+ working proxies
+    - proxies_http.txt       -> HTTP & HTTPS proxies
+    - proxies_socks5.txt     -> SOCKS5 proxies
+    - proxies_socks4.txt     -> SOCKS4 proxies
+    - proxies_ip_port_only.txt -> Sirf "IP:PORT" format (bina http/socks ke)
+    - proxies.json           -> Full details (Country, Latency, ASN, Uptime)
+
+- 1_CLICK_UPDATE_PROXIES.bat -> Is par Double Click karo aur fresh proxies
+                                turant download ho jayengi (1 second me).
+
+- AUTO_REFRESH_DAEMON.bat    -> Agar aap chahte ho ki har 10 minute me 
+                                automatically nayi proxies update hoti rahein,
+                                to is file ko double click karke open rakhein.
+
+- fetch_proxies.py           -> Python script jo GitHub se proxies fetch karti hai.
+
+- use_proxy_example.py       -> Python script jisme dikhaya gaya hai ki proxy
+                                ko Python me kaise use karein.
+
+- last_update_status.txt     -> Last update time aur total proxy count.
+
+
+2. KAISE USE KAREIN (How to use):
+------------------------------------------------------------------------
+
+A) DIRECT FILE COPY:
+   Agar aapko kisi scraper, bot, ya antidetect browser (AdsPower, Dolphin,
+   GoLogin wagera) me proxies daalni hain, to seedhe:
+   `proxies\proxies_ip_port_only.txt` ya `proxies\proxies_http.txt`
+   open karein aur IP:PORT copy kar lein!
+
+B) PYTHON CODE ME USE KARNA:
+   ```python
+   import requests
+
+   proxy = "http://116.203.139.209:8080" # proxies/proxies_http.txt se lein
+   proxies = {
+       "http": proxy,
+       "https": proxy
+   }
+
+   res = requests.get("https://httpbin.org/ip", proxies=proxies, timeout=10)
+   print(res.json())
+   ```
+
+C) ROTATING PROXIES (Automatic Proxy Change):
+   Aap `use_proxy_example.py` ko run karke dekh sakte hain:
+   Command: python use_proxy_example.py
+
+========================================================================

@@ -1,0 +1,6 @@
+{
+  "name": "Website Multi-Session Testing Tool",
+  "description": "Multi-session browser compatibility, performance QA, and debugging dashboard powered by isolated Playwright browser contexts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
