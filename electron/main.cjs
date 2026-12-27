@@ -1,65 +1,109 @@
-const { app, BrowserWindow, shell } = require('electron');
-const { spawn } = require('child_process');
+const { app, BrowserWindow, shell, dialog } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
-let serverProcess = null;
+let activeServer = null;
 let mainWindow = null;
 
-function startLocalServer() {
-  return new Promise((resolve, reject) => {
-    const serverEntry = path.join(__dirname, '..', 'desktop-server', 'server.mjs');
-    const distDir = path.join(__dirname, '..', 'dist');
+function writeLog(message) {
+  try {
+    const logPath = path.join(app.getPath('userData'), 'startup.log');
+    fs.mkdirSync(path.dirname(logPath), { recursive: true });
+    fs.appendFileSync(logPath, `[${new Date().toISOString()}] ${message}\n`, 'utf8');
+  } catch {
+    // ignore logging failure
+  }
+}
 
-    // Run standalone server using Electron's embedded Node runtime (no system Node.js required!)
-    serverProcess = spawn(process.execPath, [serverEntry], {
-      env: {
-        ...process.env,
-        ELECTRON_RUN_AS_NODE: '1',
-        PORT: '0',
-        DIST_DIR: distDir,
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+function showFatalError(err) {
+  const msg = err && err.stack ? err.stack : String(err || 'Unknown startup error');
+  writeLog('FATAL: ' + msg);
+  try {
+    dialog.showErrorBox(
+      'Multi-Session VPN Tester - Startup Error',
+      `App failed to start:\n\n${err?.message || String(err)}\n\nLog saved in:\n${path.join(app.getPath('userData'), 'startup.log')}`
+    );
+  } catch {
+    // ignore
+  }
+}
 
-    let settled = false;
-    let outputBuf = '';
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error('Local backend server timed out while starting.'));
-      }
-    }, 15000);
+process.on('uncaughtException', (err) => {
+  showFatalError(err);
+});
 
-    serverProcess.stdout.on('data', (chunk) => {
-      outputBuf += chunk.toString('utf8');
-      const match = outputBuf.match(/READY_PORT:(\d+)/);
-      if (match && !settled) {
-        settled = true;
-        clearTimeout(timer);
-        resolve(Number(match[1]));
-      }
-    });
+process.on('unhandledRejection', (err) => {
+  showFatalError(err);
+});
 
-    serverProcess.stderr.on('data', (chunk) => {
-      process.stderr.write(chunk);
-    });
-
-    serverProcess.on('exit', (code) => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        reject(new Error(`Local backend server exited early (code ${code})`));
-      }
-    });
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
   });
+
+  app.whenReady().then(async () => {
+    writeLog(`App ready | platform=${process.platform} arch=${process.arch} electron=${process.versions.electron} node=${process.versions.node}`);
+    try {
+      const started = await startInProcessServer();
+      activeServer = started.server;
+      createWindow(started.port);
+    } catch (err) {
+      showFatalError(err);
+      app.quit();
+    }
+  });
+
+  app.on('window-all-closed', () => {
+    if (activeServer) {
+      try { activeServer.close(); } catch {}
+      activeServer = null;
+    }
+    app.quit();
+  });
+
+  app.on('before-quit', () => {
+    if (activeServer) {
+      try { activeServer.close(); } catch {}
+      activeServer = null;
+    }
+  });
+}
+
+async function startInProcessServer() {
+  const serverEntry = path.join(__dirname, '..', 'desktop-server', 'server.cjs');
+  const distDir = path.join(__dirname, '..', 'dist');
+  writeLog(`Loading server bundle: ${serverEntry} | dist: ${distDir}`);
+
+  if (!fs.existsSync(serverEntry)) {
+    throw new Error(`Missing backend bundle: ${serverEntry}`);
+  }
+  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+    throw new Error(`Missing frontend build: ${path.join(distDir, 'index.html')}`);
+  }
+
+  const mod = require(serverEntry);
+  if (typeof mod.startDesktopServer !== 'function') {
+    throw new Error('Backend bundle does not export startDesktopServer()');
+  }
+
+  const result = await mod.startDesktopServer({ port: 0, distDir });
+  writeLog(`Server started successfully on http://127.0.0.1:${result.port}/`);
+  return result;
 }
 
 function createWindow(port) {
   mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    minWidth: 1024,
-    minHeight: 700,
+    width: 1360,
+    height: 860,
+    minWidth: 960,
+    minHeight: 640,
+    show: false,
     backgroundColor: '#090d16',
     title: 'Multi-Session Web & VPN Tester',
     autoHideMenuBar: true,
@@ -68,6 +112,24 @@ function createWindow(port) {
       contextIsolation: true,
       sandbox: true,
     },
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+
+  // Fallback show in case ready-to-show takes long
+  setTimeout(() => {
+    if (mainWindow && !mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+  }, 3000);
+
+  mainWindow.webContents.on('did-fail-load', (_ev, code, desc) => {
+    writeLog(`did-fail-load (${code}): ${desc}`);
   });
 
   mainWindow.loadURL(`http://127.0.0.1:${port}/`);
@@ -83,28 +145,3 @@ function createWindow(port) {
     mainWindow = null;
   });
 }
-
-app.whenReady().then(async () => {
-  try {
-    const port = await startLocalServer();
-    createWindow(port);
-  } catch (err) {
-    console.error(err);
-    app.quit();
-  }
-});
-
-app.on('window-all-closed', () => {
-  if (serverProcess) {
-    try { serverProcess.kill(); } catch {}
-    serverProcess = null;
-  }
-  app.quit();
-});
-
-app.on('before-quit', () => {
-  if (serverProcess) {
-    try { serverProcess.kill(); } catch {}
-    serverProcess = null;
-  }
-});

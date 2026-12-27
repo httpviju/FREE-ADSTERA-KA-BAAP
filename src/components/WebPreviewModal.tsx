@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   ShieldAlert,
   Fingerprint,
+  Clock,
 } from 'lucide-react';
 import { SessionData } from '../types';
 import { validateUrl } from '../utils/tester';
@@ -50,6 +51,8 @@ export const WebPreviewModal: React.FC<WebPreviewModalProps> = ({
   const [showDiagnostics, setShowDiagnostics] = useState<boolean>(true);
   const [showTipsBanner, setShowTipsBanner] = useState<boolean>(true);
   const [loadTimedOut, setLoadTimedOut] = useState<boolean>(false);
+  const [autoRefreshSec, setAutoRefreshSec] = useState<0 | 10 | 30>(30);
+  const [autoRefreshLeft, setAutoRefreshLeft] = useState<number>(30);
 
   const activeFootprint =
     session?.footprint ||
@@ -132,14 +135,13 @@ export const WebPreviewModal: React.FC<WebPreviewModalProps> = ({
     }
   }, [isOpen, activeUrl, engine]);
 
-  if (!isOpen) return null;
-
   const handleRefresh = () => {
     setIsReloading(true);
     const now = Date.now();
     setIframeTimestamp(now);
     setIframeKey((k) => k + 1);
     setLoadTimedOut(false);
+    if (autoRefreshSec > 0) setAutoRefreshLeft(autoRefreshSec);
     clearLoadTimer();
     if (engine !== 'snapshot') {
       loadTimerRef.current = setTimeout(() => {
@@ -151,6 +153,31 @@ export const WebPreviewModal: React.FC<WebPreviewModalProps> = ({
       setIsReloading(false);
     }, 700);
   };
+
+  const handleRefreshRef = useRef(handleRefresh);
+  handleRefreshRef.current = handleRefresh;
+
+  useEffect(() => {
+    if (autoRefreshSec > 0) {
+      setAutoRefreshLeft(autoRefreshSec);
+    }
+  }, [autoRefreshSec, isOpen, activeUrl, engine]);
+
+  useEffect(() => {
+    if (!isOpen || autoRefreshSec === 0 || engine === 'snapshot' || isReloading) return;
+    const id = setInterval(() => {
+      setAutoRefreshLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [isOpen, autoRefreshSec, engine, isReloading]);
+
+  useEffect(() => {
+    if (!isOpen || autoRefreshSec === 0 || engine === 'snapshot' || isReloading || autoRefreshLeft > 0) return;
+    setAutoRefreshLeft(autoRefreshSec);
+    handleRefreshRef.current();
+  }, [isOpen, autoRefreshSec, engine, isReloading, autoRefreshLeft]);
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-sm animate-fadeIn">
@@ -293,6 +320,35 @@ export const WebPreviewModal: React.FC<WebPreviewModalProps> = ({
               <RotateCw className={`w-3.5 h-3.5 text-cyan-400 ${isReloading ? 'animate-spin' : ''}`} />
               <span>{isReloading ? 'Reloading...' : 'Reload Tab'}</span>
             </button>
+
+            {/* Live Preview Auto-Refresh Selector (OFF / 10s / 30s) */}
+            <div
+              className="flex items-center gap-1 bg-slate-900 px-1.5 py-0.5 rounded-lg border border-slate-800 text-[10px]"
+              title="Auto-reload this live preview tab every 10 or 30 seconds"
+            >
+              <Clock className={`w-3 h-3 ${autoRefreshSec > 0 ? 'text-amber-400' : 'text-slate-500'}`} />
+              {([0, 10, 30] as const).map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setAutoRefreshSec(sec)}
+                  className={`px-1.5 py-0.5 rounded font-mono font-bold transition cursor-pointer ${
+                    autoRefreshSec === sec
+                      ? sec === 0
+                        ? 'bg-slate-700 text-slate-100'
+                        : 'bg-amber-500 text-slate-950'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {sec === 0 ? 'OFF' : `${sec}s`}
+                </button>
+              ))}
+              {autoRefreshSec > 0 && engine !== 'snapshot' && (
+                <span className="font-mono tabular-nums text-amber-300 font-bold pl-0.5 min-w-[26px] text-center">
+                  {autoRefreshLeft}s
+                </span>
+              )}
+            </div>
 
             {/* Mode Switcher: Stealth Proxy vs Verify FP vs Direct vs Snapshot */}
             <div className="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">

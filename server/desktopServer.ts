@@ -2,7 +2,6 @@ import express from 'express';
 import http from 'http';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath } from 'url';
 import {
   parsePublicProxyEndpoint,
   probeProxyEndpoint,
@@ -15,9 +14,6 @@ import {
   isPrivateOrRestrictedHost,
   isValidPublicIpv4,
 } from './networkEngine';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 function escapeHtml(str: string): string {
   return str
@@ -721,31 +717,55 @@ app.get('/api/proxy-web', async (req, res) => {
 });
 
 // Resolve built frontend dist directory (works from source or packaged Electron app)
-const distCandidates = [
-  process.env.DIST_DIR || '',
-  path.resolve(__dirname, '..', 'dist'),
-  path.resolve(process.cwd(), 'dist'),
-].filter(Boolean);
-const distDir = distCandidates.find((d) => fs.existsSync(path.join(d, 'index.html'))) || path.resolve(__dirname, '..', 'dist');
+function resolveDistDir(customDistDir?: string): string {
+  const candidates = [
+    customDistDir || '',
+    process.env.DIST_DIR || '',
+    typeof __dirname !== 'undefined' ? path.resolve(__dirname, '..', 'dist') : '',
+    path.resolve(process.cwd(), 'dist'),
+  ].filter(Boolean);
+  return candidates.find((d) => fs.existsSync(path.join(d, 'index.html'))) || candidates[0] || path.resolve(process.cwd(), 'dist');
+}
 
-app.use(express.static(distDir, { index: false }));
-app.get('*', (_req, res) => {
-  const indexHtml = path.join(distDir, 'index.html');
-  if (fs.existsSync(indexHtml)) {
-    res.sendFile(indexHtml);
-  } else {
-    res.status(404).send('Frontend build not found. Run npm run build first.');
-  }
-});
+export function startDesktopServer(options?: {
+  port?: number;
+  distDir?: string;
+}): Promise<{ server: http.Server; port: number; distDir: string }> {
+  const distDir = resolveDistDir(options?.distDir);
+  app.use(express.static(distDir, { index: false }));
+  app.get('*', (_req, res) => {
+    const indexHtml = path.join(distDir, 'index.html');
+    if (fs.existsSync(indexHtml)) {
+      res.sendFile(indexHtml);
+    } else {
+      res.status(404).send('Frontend build not found. Run npm run build first.');
+    }
+  });
 
-const requestedPort = Number(process.env.PORT ?? 3000);
-const host = '127.0.0.1';
-const server = http.createServer(app);
-server.listen(requestedPort, host, () => {
-  const addr = server.address();
-  const actualPort = typeof addr === 'object' && addr ? addr.port : requestedPort;
-  console.log(`READY_PORT:${actualPort}`);
-});
+  const requestedPort = Number(options?.port ?? process.env.PORT ?? 0);
+  const host = '127.0.0.1';
+  const server = http.createServer(app);
 
-process.on('SIGTERM', () => server.close(() => process.exit(0)));
-process.on('SIGINT', () => server.close(() => process.exit(0)));
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(requestedPort, host, () => {
+      const addr = server.address();
+      const actualPort = typeof addr === 'object' && addr ? addr.port : requestedPort;
+      console.log(`READY_PORT:${actualPort}`);
+      resolve({ server, port: actualPort, distDir });
+    });
+  });
+}
+
+// Auto-start when invoked directly from CLI (e.g. node desktop-server/server.cjs)
+if (typeof require !== 'undefined' && require.main === module) {
+  startDesktopServer({ port: Number(process.env.PORT ?? 3000) })
+    .then(({ server }) => {
+      process.on('SIGTERM', () => server.close(() => process.exit(0)));
+      process.on('SIGINT', () => server.close(() => process.exit(0)));
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

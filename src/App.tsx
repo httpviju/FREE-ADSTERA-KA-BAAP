@@ -101,6 +101,11 @@ export default function App() {
   const [footprintModalSessionId, setFootprintModalSessionId] = useState<number | null>(1);
   const [autoRandomizeFootprintsOnStart, setAutoRandomizeFootprintsOnStart] = useState(true);
 
+  // Auto-Refresh Sessions timer (10s / 30s)
+  const [autoRefreshEnabled, setAutoRefreshEnabled] = useState(true);
+  const [autoRefreshIntervalSec, setAutoRefreshIntervalSec] = useState<10 | 30>(30);
+  const [autoRefreshSecondsLeft, setAutoRefreshSecondsLeft] = useState<number>(30);
+
   // StormsIA Auto-Proxy Fetcher & 10-Min Daemon states
   const [isStormsiaHubOpen, setIsStormsiaHubOpen] = useState(false);
   const [stormsiaDataset, setStormsiaDataset] = useState<StormsiaDataset | null>(null);
@@ -296,6 +301,22 @@ export default function App() {
     setStormsiaSecondsLeft(stormsiaDaemonIntervalSec);
     stormsiaUpdateRef.current(true);
   }, [stormsiaDaemonEnabled, stormsiaSecondsLeft, stormsiaDaemonIntervalSec]);
+
+  // Reset auto-refresh countdown whenever interval changes
+  useEffect(() => {
+    setAutoRefreshSecondsLeft(autoRefreshIntervalSec);
+  }, [autoRefreshIntervalSec]);
+
+  // Tick auto-refresh countdown while idle (pauses during active runs)
+  useEffect(() => {
+    if (!autoRefreshEnabled || isRunning) return;
+    const timer = setInterval(() => {
+      setAutoRefreshSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [autoRefreshEnabled, isRunning, autoRefreshIntervalSec]);
+
+  const handleStartRef = useRef<() => void>(() => {});
 
   const handleUpdateSessionFootprint = (sessionId: number, footprint: BrowserFootprint) => {
     setSessions((prev) =>
@@ -599,6 +620,7 @@ export default function App() {
     clearAllTimers();
     const thisRunId = runIdRef.current;
     setIsRunning(true);
+    setAutoRefreshSecondsLeft(autoRefreshIntervalSec);
 
     const targetUrl = check.formattedUrl || effectiveUrl;
     const durSec = parseFloat(duration) || 0;
@@ -981,10 +1003,29 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    handleStartRef.current = handleStart;
+  });
+
+  // Trigger automatic session refresh when countdown reaches 0
+  useEffect(() => {
+    if (!autoRefreshEnabled || isRunning || autoRefreshSecondsLeft > 0) return;
+    setAutoRefreshSecondsLeft(autoRefreshIntervalSec);
+    addLog(
+      `⏱️ Auto-Refresh (${autoRefreshIntervalSec}s): Refreshing all ${numSessions} session(s) automatically...`,
+      undefined,
+      'info'
+    );
+    handleStartRef.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRefreshEnabled, isRunning, autoRefreshSecondsLeft, autoRefreshIntervalSec]);
+
   // Stop all active sessions
   const handleStopAll = () => {
     clearAllTimers();
     setIsRunning(false);
+    setAutoRefreshEnabled(false);
+    setAutoRefreshSecondsLeft(autoRefreshIntervalSec);
 
     setSessions((prev) =>
       prev.map((s) => {
@@ -1219,6 +1260,11 @@ export default function App() {
           onOpenStormsiaHub={() => setIsStormsiaHubOpen(true)}
           onInjectStormsiaTop100={handleInjectStormsiaTop100}
           liveVpnCount={liveVpnRelays.length}
+          autoRefreshEnabled={autoRefreshEnabled}
+          setAutoRefreshEnabled={setAutoRefreshEnabled}
+          autoRefreshIntervalSec={autoRefreshIntervalSec}
+          setAutoRefreshIntervalSec={setAutoRefreshIntervalSec}
+          autoRefreshSecondsLeft={autoRefreshSecondsLeft}
         />
 
         {/* Top Metrics Summary */}

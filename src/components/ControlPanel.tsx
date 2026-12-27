@@ -69,6 +69,11 @@ interface ControlPanelProps {
   onOpenStormsiaHub?: () => void;
   onInjectStormsiaTop100?: () => void;
   liveVpnCount?: number;
+  autoRefreshEnabled?: boolean;
+  setAutoRefreshEnabled?: (enabled: boolean) => void;
+  autoRefreshIntervalSec?: 10 | 30;
+  setAutoRefreshIntervalSec?: (sec: 10 | 30) => void;
+  autoRefreshSecondsLeft?: number;
 }
 
 export const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -108,6 +113,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onOpenStormsiaHub,
   onInjectStormsiaTop100,
   liveVpnCount = 0,
+  autoRefreshEnabled = true,
+  setAutoRefreshEnabled,
+  autoRefreshIntervalSec = 30,
+  setAutoRefreshIntervalSec,
+  autoRefreshSecondsLeft = 30,
 }) => {
   const [showProxy, setShowProxy] = useState(false);
   const [showRedirectOptions, setShowRedirectOptions] = useState(true);
@@ -489,6 +499,54 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                   </span>
                 </span>
               </label>
+            )}
+
+            {/* Auto-Refresh Timer (OFF / 10s / 30s) */}
+            {setAutoRefreshEnabled && setAutoRefreshIntervalSec && (
+              <div
+                className={`flex items-center gap-1.5 bg-slate-950/85 px-2 py-1 rounded-lg border ${
+                  autoRefreshEnabled ? 'border-amber-500/60 shadow-sm shadow-amber-950/40' : 'border-slate-750'
+                }`}
+                title="Automatically refresh all active sessions every 10 or 30 seconds"
+              >
+                <Clock className={`w-3.5 h-3.5 shrink-0 ${autoRefreshEnabled ? 'text-amber-400 animate-pulse' : 'text-slate-500'}`} />
+                <span className="text-[11px] font-bold text-slate-200 whitespace-nowrap">Auto Refresh:</span>
+                <div className="flex items-center bg-slate-900 rounded p-0.5 border border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setAutoRefreshEnabled(false)}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition cursor-pointer ${
+                      !autoRefreshEnabled
+                        ? 'bg-slate-700 text-slate-100'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    OFF
+                  </button>
+                  {([10, 30] as const).map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => {
+                        setAutoRefreshIntervalSec(sec);
+                        setAutoRefreshEnabled(true);
+                      }}
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold transition cursor-pointer ${
+                        autoRefreshEnabled && autoRefreshIntervalSec === sec
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {sec}s
+                    </button>
+                  ))}
+                </div>
+                {autoRefreshEnabled && (
+                  <span className="text-[10px] font-mono tabular-nums font-bold text-amber-300 px-1 min-w-[34px] text-center">
+                    {isRunning ? '...' : `${autoRefreshSecondsLeft}s`}
+                  </span>
+                )}
+              </div>
             )}
 
             {/* Continuous Auto-Heal Switch */}
