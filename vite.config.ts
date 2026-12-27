@@ -1133,6 +1133,7 @@ function webProxyPlugin(): Plugin {
           const allowedFiles: Record<string, string> = {
             '/downloads/netlify-drop-site.zip': 'netlify-drop-site.zip',
             '/downloads/netlify-full-source.zip': 'netlify-full-source.zip',
+            '/downloads/windows-exe-builder.zip': 'windows-exe-builder.zip',
           };
           const safeName = allowedFiles[parsedUrl.pathname];
           if (safeName) {

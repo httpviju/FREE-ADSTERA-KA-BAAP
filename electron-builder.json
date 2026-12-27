@@ -1,0 +1,37 @@
+{
+  "appId": "com.multisession.vpntester",
+  "productName": "MultiSession VPN Tester",
+  "directories": {
+    "output": "release"
+  },
+  "asar": false,
+  "files": [
+    "dist/**/*",
+    "desktop-server/**/*",
+    "electron/**/*",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "electron/main.cjs"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      },
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true
+  },
+  "portable": {
+    "artifactName": "MultiSession-VPN-Tester-Portable.exe"
+  }
+}

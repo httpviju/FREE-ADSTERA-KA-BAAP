@@ -1,0 +1,31 @@
+================================================================
+  MULTI-SESSION VPN TESTER - WINDOWS .EXE BUILD GUIDE
+================================================================
+
+IMPORTANT:
+Is cloud environment (Linux) se direct Windows .exe compile nahi ho sakti,
+isliye aapko poora ready-to-build Electron .exe package bana kar diya hai.
+Bas apne Windows PC par yeh 3 easy steps follow karo:
+
+STEP 1:
+  Node.js LTS install karo (agar pehle se nahi hai):
+  https://nodejs.org/
+
+STEP 2:
+  Is ZIP file ko extract karo (e.g. Desktop\vpn-tester-exe).
+
+STEP 3:
+  Folder ke andar "build-exe.bat" par double-click karo!
+  (Pehli baar Electron download hone mein 2-4 minute lag sakte hain.)
+
+OUTPUT FILES (release\ folder ke andar):
+  1) MultiSession-VPN-Tester-Portable.exe   (direct run, install nahi chahiye)
+  2) MultiSession VPN Tester Setup *.exe    (full installer + Desktop shortcut)
+
+FEATURES INCLUDED INSIDE .EXE:
+  - Embedded local Node.js backend (no separate server or Node install needed to run!)
+  - All 100 sessions + single shared VPN lock
+  - Live verified HTTP / HTTPS / SOCKS5 VPN relay discovery
+  - Real /api/my-ip, /api/test-proxy, /api/probe-ports, /api/stormsia-proxies
+  - Stealth Proxy + /api/proxy-fetch (fetch/XHR tunnel interceptor)
+  - Built-in live fingerprint & WebRTC shield check
