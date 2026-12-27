@@ -225,7 +225,7 @@ export const StormsiaProxyHubModal: React.FC<StormsiaProxyHubModalProps> = ({
     }
   };
 
-  const handleInjectTopFiltered = (count = 100) => {
+  const handleInjectTopFiltered = (count = 5) => {
     const picked = filteredRows
       .slice(0, count)
       .map((r) => (/^(https?|socks4|socks5):\/\//i.test(r.endpoint) ? r.endpoint : `http://${r.endpoint}`));
@@ -557,12 +557,12 @@ export const StormsiaProxyHubModal: React.FC<StormsiaProxyHubModalProps> = ({
 
           <button
             type="button"
-            onClick={() => handleInjectTopFiltered(100)}
+            onClick={() => handleInjectTopFiltered(5)}
             disabled={filteredRows.length === 0}
             className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Inject 100 Proxies to Sessions</span>
+            <span>Inject 5 Proxies to Sessions</span>
           </button>
         </div>
 
@@ -1214,7 +1214,7 @@ print(res.json())`}
                 </li>
                 <li>
                   • <strong className="text-slate-100">Auto-Refresh Daemon</strong>: Keeps running in the background
-                  every 10 minutes (configurable) and automatically refreshes your 100 testing sessions when enabled.
+                  every 10 minutes (configurable) and automatically refreshes your 5 testing sessions when enabled.
                 </li>
                 <li>
                   • <strong className="text-slate-100">Live Proxy Tester</strong>: Tests HTTP proxies directly against{' '}

@@ -1,6 +1,6 @@
 import { TestConfig } from '../types';
 
-export const MAX_SESSIONS = 100;
+export const MAX_SESSIONS = 5;
 
 const BASE_CONFIGURATIONS: TestConfig[] = [
   {

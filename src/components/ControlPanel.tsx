@@ -120,7 +120,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   const activeVpnTotal = liveVpnCount > 0 ? liveVpnCount : getActiveVpnServers().length;
 
   const handleQuickAutoApplyProxies = () => {
-    const topNodes = autoPickBestNodes(Math.max(numSessions, 100));
+    const topNodes = autoPickBestNodes(Math.max(numSessions, 5));
     const formatted = formatNodesAsMultiProxyList(topNodes);
     setProxy((prev) => ({
       ...prev,
@@ -138,7 +138,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
     setIsFetchingGitHubProxies(true);
     setGitHubFetchStatus(null);
     try {
-      const result = await fetchProxiesFromGitHub(selectedGitHubSource, Math.max(numSessions, 100));
+      const result = await fetchProxiesFromGitHub(selectedGitHubSource, Math.max(numSessions, 5));
       const textList = result.proxies.join('\n');
       setProxy((p) => ({
         ...p,
@@ -161,7 +161,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   const handleSessionChange = (val: string) => {
     let n = parseInt(val, 10);
     if (isNaN(n)) n = 1;
-    if (n > 100) n = 100; // Enforce max 100 sessions limit
+    if (n > 5) n = 5; // Enforce max 5 sessions limit
     if (n < 1) n = 1;
     setNumSessions(n);
   };
@@ -261,26 +261,26 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             </div>
           </div>
 
-          {/* Number of Sessions (Max 100) */}
+          {/* Number of Sessions (Max 5) */}
           <div className="md:col-span-2 space-y-1.5">
             <div className="flex items-center justify-between">
               <label htmlFor="sessions-input" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Sessions
               </label>
-              <span className="text-[10px] text-blue-400 font-bold">Max 100</span>
+              <span className="text-[10px] text-blue-400 font-bold">Max 5</span>
             </div>
             <input
               id="sessions-input"
               type="number"
               min={1}
-              max={100}
+              max={5}
               value={numSessions}
               onChange={(e) => handleSessionChange(e.target.value)}
               disabled={isRunning}
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition font-mono tabular-nums text-center font-bold"
             />
             <div className="grid grid-cols-4 gap-1 pt-0.5">
-              {[10, 25, 50, 100].map((preset) => (
+              {[1, 2, 3, 5].map((preset) => (
                 <button
                   key={preset}
                   type="button"
@@ -445,10 +445,10 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               type="button"
               onClick={handleQuickAutoApplyProxies}
               className="px-2.5 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-700/50 rounded-lg transition flex items-center gap-1.5 cursor-pointer"
-              title="Instantly inject up to 100 lowest ping verified proxies & VPN nodes"
+              title="Instantly inject up to 5 lowest ping verified proxies & VPN nodes"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Auto-Fill 100 Fastest IPs</span>
+              <span>Auto-Fill 5 Fastest IPs</span>
             </button>
           </div>
 
@@ -546,7 +546,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             {proxy.vpnMode && (
               <label
                 className="flex items-center gap-1.5 cursor-pointer select-none bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-emerald-700/50 hover:border-emerald-500/70 transition"
-                title="ON rakhne par sabhi 100 sessions me ek hi VPN IP use hoga"
+                title="ON rakhne par sabhi 5 sessions me ek hi VPN IP use hoga"
               >
                 <input
                   type="checkbox"
@@ -739,10 +739,10 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                   onClick={onInjectStormsiaTop100}
                   disabled={!stormsiaDataset || stormsiaDataset.stats.all === 0}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/35 disabled:opacity-50 text-blue-300 border border-blue-500/40 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                  title={`Inject up to ${Math.max(numSessions, 100)} live StormsIA HTTP proxies directly into the session pool`}
+                  title={`Inject up to ${Math.max(numSessions, 5)} live StormsIA HTTP proxies directly into the session pool`}
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>Inject {Math.max(numSessions, 100)} Live IPs</span>
+                  <span>Inject {Math.max(numSessions, 5)} Live IPs</span>
                 </button>
               )}
 
@@ -980,7 +980,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                       ) : (
                         <>
                           <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-                          <span>⚡ Fetch 100 IPs from GitHub</span>
+                          <span>⚡ Fetch 5 IPs from GitHub</span>
                         </>
                       )}
                     </button>
@@ -995,7 +995,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 )}
                 <div className="text-[10px] text-slate-400 flex items-center justify-between">
                   <span>
-                    Auto-loads up to 100 distinct HTTP proxy IP endpoints directly from verified GitHub repositories to assign across Sessions 01 to 100.
+                    Auto-loads up to 5 distinct HTTP proxy IP endpoints directly from verified GitHub repositories to assign across Sessions 01 to 05.
                   </span>
                   <a
                     href={
@@ -1058,7 +1058,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-semibold text-slate-300">
-                      IP / Proxy List (1 entry per line for Sessions 01 to 100):
+                      IP / Proxy List (1 entry per line for Sessions 01 to 05):
                     </label>
                     <span className="text-[11px] text-blue-400 font-mono">
                       Line 1 = Session 01, Line 2 = Session 02...

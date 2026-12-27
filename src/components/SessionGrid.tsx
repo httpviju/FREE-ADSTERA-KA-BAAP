@@ -23,7 +23,7 @@ interface SessionGridProps {
   onOpenFootprint?: (session: SessionData) => void;
 }
 
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
+const PAGE_SIZE_OPTIONS = [1, 2, 3, 5] as const;
 
 export const SessionGrid: React.FC<SessionGridProps> = ({
   sessions,
@@ -39,7 +39,7 @@ export const SessionGrid: React.FC<SessionGridProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [showAllFrames, setShowAllFrames] = useState<boolean>(false);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(5);
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   const filteredSessions = useMemo(() => {
@@ -241,7 +241,7 @@ export const SessionGrid: React.FC<SessionGridProps> = ({
                 }`}
                 title={`Show ${size} tabs per page`}
               >
-                {size === 100 ? 'All 100' : `${size} Tabs`}
+                {size === 5 ? 'All 5' : `${size} Tab${size > 1 ? 's' : ''}`}
               </button>
             ))}
           </div>
@@ -275,7 +275,7 @@ export const SessionGrid: React.FC<SessionGridProps> = ({
         </div>
       </div>
 
-      {/* Top Batch / Page Switcher (e.g. 10 Pages × 10 Tabs = 100 Tabs) */}
+      {/* Top Batch / Page Switcher (Up to 5 Tabs) */}
       {totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 bg-slate-900/70 border border-slate-800 rounded-lg">
           <div className="text-xs text-slate-400 font-mono tabular-nums">

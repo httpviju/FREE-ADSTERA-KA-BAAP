@@ -1,6 +1,6 @@
 /**
  * Auto IP Changer & Session Proxy Rotator Engine
- * Supports Single Shared VPN across all 100 sessions (default) as well as rotating VPN/Multi-Proxy pools.
+ * Supports Single Shared VPN across all 5 sessions (default) as well as rotating VPN/Multi-Proxy pools.
  */
 
 import { SessionData, ProxyConfig } from '../types';
@@ -132,7 +132,7 @@ export function rotateSessionIps(
   // If user provided a multi-proxy list or auto-fetched
   let pool = rawList;
   if (pool.length === 0) {
-    const topNodes = autoPickBestNodes(Math.max(numSessions, 100));
+    const topNodes = autoPickBestNodes(Math.max(numSessions, 5));
     pool = topNodes.map((n) => n.endpoint);
   }
 

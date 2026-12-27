@@ -141,7 +141,7 @@ export function runSystemDiagnostics(
         title: 'Multi-Proxy Pool is Empty',
         description: 'Multi-Proxy Mode is active, but no proxies are configured in the pool.',
         autoFixAvailable: true,
-        autoFixDescription: 'Auto-find and load up to 100 verified high-speed global proxies into pool',
+        autoFixDescription: 'Auto-find and load up to 5 verified high-speed global proxies into pool',
       });
     } else {
       let invalidCount = 0;
@@ -315,7 +315,7 @@ export function executeAutoFix(
   // Fix 2: Proxy issues
   const proxyIssue = report.issues.find((i) => i.category === 'proxy');
   if (proxyIssue) {
-    const bestNodes = autoPickBestNodes(100);
+    const bestNodes = autoPickBestNodes(5);
     const formatted = formatNodesAsMultiProxyList(bestNodes);
 
     setProxyConfig((prev) => ({

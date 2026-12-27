@@ -61,7 +61,7 @@ export const FALLBACK_GITHUB_PROXIES: string[] = [
 
 export async function fetchProxiesFromGitHub(
   sourceId: string = 'stormsia',
-  count: number = 100
+  count: number = 5
 ): Promise<{ proxies: string[]; sourceName: string; isFallback: boolean }> {
   const source = GITHUB_PROXY_SOURCES.find((s) => s.id === sourceId) || GITHUB_PROXY_SOURCES[0];
 

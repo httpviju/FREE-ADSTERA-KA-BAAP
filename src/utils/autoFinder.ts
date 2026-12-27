@@ -208,7 +208,7 @@ export async function runAutoFinderDiscovery(
 /**
  * Automatically picks the best, fastest, and most diverse verified nodes for N sessions
  */
-export function autoPickBestNodes(count: number = 100, nodes?: DiscoveredNode[]): DiscoveredNode[] {
+export function autoPickBestNodes(count: number = 5, nodes?: DiscoveredNode[]): DiscoveredNode[] {
   const pool = (nodes && nodes.length > 0 ? nodes : getBaselineNodes()).slice();
   pool.sort((a, b) => (a.pingMs || 9999) - (b.pingMs || 9999));
 

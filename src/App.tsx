@@ -53,7 +53,7 @@ export default function App() {
   });
   const [isRunning, setIsRunning] = useState(false);
 
-  // Initialize 100 isolated test sessions
+  // Initialize 5 isolated test sessions
   const [sessions, setSessions] = useState<SessionData[]>(() => {
     return TEST_CONFIGURATIONS.map((config, index) => {
       const id = index + 1;
@@ -256,7 +256,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep all 100 sessions synced to ONE single VPN whenever country changes in Same-VPN mode
+  // Keep all 5 sessions synced to ONE single VPN whenever country changes in Same-VPN mode
   useEffect(() => {
     if (!proxy.vpnMode || proxy.vpnSameForAll === false || proxy.vpnServerId || liveVpnRelays.length === 0) {
       return;
@@ -421,7 +421,7 @@ export default function App() {
     );
   };
 
-  // Manual IP rotation across all sessions (keeps single shared VPN synced across all 100 sessions when vpnSameForAll is ON)
+  // Manual IP rotation across all sessions (keeps single shared VPN synced across all 5 sessions when vpnSameForAll is ON)
   const handleManualRotateIps = () => {
     const nextCycle = ipChangeCycle + 1;
     setIpChangeCycle(nextCycle);
@@ -1224,7 +1224,7 @@ export default function App() {
         {/* Top Metrics Summary */}
         <SummaryBar summary={summary} />
 
-        {/* Isolated Browser Sessions Grid (Up to 100 Sessions, 10 Tabs/Page) */}
+        {/* Isolated Browser Sessions Grid (Up to 5 Sessions) */}
         <SessionGrid
           sessions={activeSessions}
           targetUrl={url}

@@ -24,7 +24,7 @@ OUTPUT FILES (release\ folder ke andar):
 
 FEATURES INCLUDED INSIDE .EXE:
   - Embedded local Node.js backend (no separate server or Node install needed to run!)
-  - All 100 sessions + single shared VPN lock
+  - All 5 sessions + single shared VPN lock
   - Live verified HTTP / HTTPS / SOCKS5 VPN relay discovery
   - Real /api/my-ip, /api/test-proxy, /api/probe-ports, /api/stormsia-proxies
   - Stealth Proxy + /api/proxy-fetch (fetch/XHR tunnel interceptor)

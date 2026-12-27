@@ -32,7 +32,7 @@ from flask import Flask, jsonify, render_template_string, request, send_from_dir
 # ==============================================================================
 # CONFIGURATION & CONSTANTS
 # ==============================================================================
-MAX_SESSIONS = 20
+MAX_SESSIONS = 5
 SCREENSHOTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "screenshots")
 os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
 

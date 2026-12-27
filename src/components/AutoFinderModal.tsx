@@ -102,7 +102,7 @@ export const AutoFinderModal: React.FC<AutoFinderModalProps> = ({
 
   const handleApplyTop100 = () => {
     const onlineNodes = nodes.filter((n) => n.status === 'ONLINE');
-    const topNodes = autoPickBestNodes(100, onlineNodes.length > 0 ? onlineNodes : nodes);
+    const topNodes = autoPickBestNodes(5, onlineNodes.length > 0 ? onlineNodes : nodes);
     if (topNodes.length === 0) return;
     const formatted = formatNodesAsMultiProxyList(topNodes);
 
@@ -203,7 +203,7 @@ export const AutoFinderModal: React.FC<AutoFinderModalProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white whitespace-nowrap"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-200" />
-              <span>{appliedCount ? `APPLIED ${appliedCount} NODES!` : 'APPLY UP TO 100 LIVE'}</span>
+              <span>{appliedCount ? `APPLIED ${appliedCount} NODES!` : 'APPLY UP TO 5 LIVE'}</span>
             </button>
             <button
               onClick={onClose}
@@ -426,7 +426,7 @@ export const AutoFinderModal: React.FC<AutoFinderModalProps> = ({
               className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5 text-yellow-300" />
-              <span>Inject Up to 100 Live Relays</span>
+              <span>Inject Up to 5 Live Relays</span>
             </button>
             <button
               type="button"

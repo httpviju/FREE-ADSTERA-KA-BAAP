@@ -209,7 +209,7 @@ export const FreeVpnModal: React.FC<FreeVpnModalProps> = ({
     }
     onSelectSpecificServer?.(server);
     onNotify?.(
-      `Locked Single VPN for ALL 100 Sessions: ${server.flag} ${server.country} (${server.endpoint}) • Live RTT ${server.pingMs}ms`,
+      `Locked Single VPN for ALL 5 Sessions: ${server.flag} ${server.country} (${server.endpoint}) • Live RTT ${server.pingMs}ms`,
       'success'
     );
   };
